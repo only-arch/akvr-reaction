@@ -262,8 +262,13 @@
 
       <div class="panel-body">
         <div class="name-wrap">
-          <label class="field-label" for="characterName">캐릭터 이름</label>
-          <input type="text" id="characterName" placeholder="캐릭터 이름 작성(예: 애쉬, 케이 등)" oninput="renderAll()">
+          <label class="field-label" for="characterName">NPC 이름</label>
+          <input type="text" id="characterName" placeholder="NPC 이름 작성(예: 애쉬, 밴스 등)" oninput="renderAll()">
+        </div>
+
+        <div class="name-wrap dual-name">
+          <label class="field-label" for="pcName">PC 이름</label>
+          <input type="text" id="pcName" placeholder="PC 이름 작성(예: 케이, 레브 등)" oninput="renderAll()">
         </div>
 
         <div class="upload-row">
@@ -281,11 +286,11 @@
         <div class="mode-panel active" id="mode-parts">
           <div class="input-columns">
             <section class="input-section">
-              <h3>[타인이 만졌을 경우]</h3>
+              <h3 id="otherSectionTitle">[타인이 만졌을 경우]</h3>
               <div id="otherInputs"></div>
             </section>
             <section class="input-section">
-              <h3>[애인이 만졌을 경우]</h3>
+              <h3 id="pcSectionTitle">[PC가 만졌을 경우]</h3>
               <div id="loverInputs"></div>
             </section>
           </div>
@@ -362,9 +367,9 @@
   const rightParts = ["배","팔","손","발","엉덩이"];
   let scenarioCount = 0;
 
-  const touchOocText = `[OOC: NPC와 PC의 부위별 터치반응을 간략하게 서술한다. 서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 부위는 머리, 귀, 볼, 입술, 가슴, 배, 팔, 손, 발, 엉덩이이며, 타인이 만질 때와 상대방이 만질 때의 반응을 각각 서술한다.\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 머리\n[타인] 쓰다듬는 기분이라 싫어.\n[애인] 레브 요원, 여기서 이러면. .. 하유진, 방에서만 해달라고..\n3. 애인의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
+  const touchOocText = `[OOC: NPC와 PC의 부위별 터치반응을 간략하게 서술한다. 서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 부위는 머리, 귀, 볼, 입술, 가슴, 배, 팔, 손, 발, 엉덩이이며, 타인이 만질 때와 PC가 만질 때의 반응을 각각 서술한다.\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 머리\n[타인] 쓰다듬는 기분이라 싫어.\n[PC] 레브 요원, 여기서 이러면. .. 하유진, 방에서만 해달라고..\n3. 애인의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
 
-  const situationOocText = `[OOC: NPC와 PC의 특정 상황에 따라 반응 차이를 간략하게 서술한다. 서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 상황은 아래를 포함하여 총 5가지로 타인이 만질 때와 상대방이 만질 때의 반응을 각각 서술한다.\n- 깻잎을 못 떼는 상대방을 바라보는 상황 :\n- 손이 닿을 듯 가까이 붙어 있는 상황 :\n- 좋아하는 과자를 먹고 있는데 달라고 조르는 상황 :\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 깻잎을 못 떼는 상대방을 바라보는 상황\n[타인] (다른 사람과 같이 밥 먹을 생각을 하지도 않는다.)\n[애인] 넌 이런 것도 못하냐. (대신 떼준다.)\n3. 애인의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
+  const situationOocText = `[OOC: NPC와 PC의 특정 상황에 따라 반응 차이를 간략하게 서술한다. \n서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 상황은 아래를 포함하여 총 5가지로 타인이 했을 때와 PC가 했을 때의 반응을 각각 서술한다.\n- 깻잎을 못 떼는 상대방을 바라보는 상황 :\n- 손이 닿을 듯 가까이 붙어 있는 상황 :\n- 좋아하는 과자를 먹고 있는데 달라고 조르는 상황 :\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 깻잎을 못 떼는 상대방을 바라보는 상황\n[타인] (다른 사람과 같이 밥 먹을 생각을 하지도 않는다.)\n[PC] 넌 이런 것도 못하냐. (대신 떼준다.)\n3. 서로의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
 
   document.getElementById("touchOocText").textContent = touchOocText;
   document.getElementById("situationOocText").textContent = situationOocText;
@@ -381,6 +386,32 @@
   function getValue(id) {
     const el = document.getElementById(id);
     return el ? el.value.trim() : "";
+  }
+
+
+  function hasFinalConsonant(word) {
+    if (!word) return false;
+    const lastChar = word[word.length - 1];
+    const code = lastChar.charCodeAt(0);
+    if (code < 0xAC00 || code > 0xD7A3) return false;
+    return ((code - 0xAC00) % 28) !== 0;
+  }
+
+  function subjectName(word, fallback) {
+    const value = String(word || "").trim();
+    if (!value) return fallback;
+    return value + (hasFinalConsonant(value) ? "이" : "가");
+  }
+
+  function getNames() {
+    const npc = getValue("characterName");
+    const pc = getValue("pcName");
+    return {
+      npcRaw: npc || "NPC",
+      pcRaw: pc || "PC",
+      npcSubject: subjectName(npc, "NPC가"),
+      pcSubject: subjectName(pc, "PC가")
+    };
   }
 
   function createInputs() {
@@ -410,13 +441,14 @@
 
   function makePairCard(part, other, lover) {
     if (!other && !lover) return null;
+    const names = getNames();
     const card = document.createElement("div");
     card.className = "pair-card show";
     card.innerHTML = `
       <div class="pair-title">${part}</div>
       <div class="pair-lines">
         ${other ? `<div class="pair-line"><span class="pair-label other">타인</span><span>${escapeHtml(other)}</span></div>` : ""}
-        ${lover ? `<div class="pair-line lover"><span class="pair-label lover">애인</span><span>${escapeHtml(lover)}</span></div>` : ""}
+        ${lover ? `<div class="pair-line lover"><span class="pair-label lover">${escapeHtml(names.pcRaw)}</span><span>${escapeHtml(lover)}</span></div>` : ""}
       </div>
     `;
     return card;
@@ -432,12 +464,12 @@
       <input type="text" id="scenario-title-${scenarioCount}" placeholder="예: 깻잎을 못 떼는 상대방을 바라보는 상황" value="${escapeAttr(title)}" oninput="renderAll()">
       <div class="scenario-grid">
         <div class="scenario-mini">
-          <h4>타인일 때</h4>
-          <textarea id="scenario-other-${scenarioCount}" placeholder="타인일 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(other)}</textarea>
+          <h4 class="scenarioOtherTitle">타인이 했을 때</h4>
+          <textarea id="scenario-other-${scenarioCount}" placeholder="타인이 했을 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(other)}</textarea>
         </div>
         <div class="scenario-mini">
-          <h4>애인일 때</h4>
-          <textarea id="scenario-lover-${scenarioCount}" placeholder="애인일 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(lover)}</textarea>
+          <h4 class="scenarioPcTitle">PC가 했을 때</h4>
+          <textarea id="scenario-lover-${scenarioCount}" placeholder="PC가 했을 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(lover)}</textarea>
         </div>
       </div>
     `;
@@ -460,6 +492,7 @@
     const scenarioWrap = document.getElementById("scenarioWrap");
     const scenarioOutputList = document.getElementById("scenarioOutputList");
     const scenarios = collectScenarios();
+    const names = getNames();
     scenarioOutputList.innerHTML = "";
     if (!scenarios.length) {
       scenarioWrap.classList.remove("show");
@@ -473,7 +506,7 @@
         <h3 class="scenario-card-title">${escapeHtml(item.title || "상황")}</h3>
         <div class="scenario-card-lines">
           ${item.other ? `<div class="scenario-card-line"><span class="scenario-card-badge other">타인</span><span>${escapeHtml(item.other)}</span></div>` : ""}
-          ${item.lover ? `<div class="scenario-card-line lover"><span class="scenario-card-badge lover">애인</span><span>${escapeHtml(item.lover)}</span></div>` : ""}
+          ${item.lover ? `<div class="scenario-card-line lover"><span class="scenario-card-badge lover">${escapeHtml(names.pcRaw)}</span><span>${escapeHtml(item.lover)}</span></div>` : ""}
         </div>
       `;
       scenarioOutputList.appendChild(card);
@@ -486,8 +519,17 @@
     leftCol.innerHTML = "";
     rightCol.innerHTML = "";
 
-    const name = getValue("characterName");
-    document.querySelector(".capture-title").textContent = name ? `${name} 터치 반응` : "부위별 터치 반응";
+    const names = getNames();
+    document.querySelector(".capture-title").textContent = `${(getValue("characterName") || "NPC")} 터치 반응`;
+    document.getElementById("otherSectionTitle").textContent = "[타인이 만졌을 경우]";
+    document.getElementById("pcSectionTitle").textContent = `[${names.pcSubject} 만졌을 경우]`;
+
+    document.querySelectorAll(".scenarioOtherTitle").forEach(el => {
+      el.textContent = "타인이 했을 때";
+    });
+    document.querySelectorAll(".scenarioPcTitle").forEach(el => {
+      el.textContent = "PC가 했을 때";
+    });
 
     leftParts.forEach(part => {
       const card = makePairCard(part, getValue(`other-${part}`), getValue(`lover-${part}`));
