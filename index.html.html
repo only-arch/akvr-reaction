@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AKVR Reaction Studio</title>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg:#edf1f6;
+    --window:#dfe5ed;
+    --window-line:#c9d2de;
+    --panel:#ffffff;
+    --panel-soft:#f7f9fc;
+    --line:#d7dfeb;
+    --line-strong:#b8c6d8;
+    --text:#162334;
+    --sub:#66758a;
+    --accent:#6b8fc8;
+    --accent-deep:#456ea8;
+    --accent-soft:#ebf2ff;
+    --rose:#bf6f8c;
+    --rose-soft:#fdeaf1;
+    --shadow:0 14px 40px rgba(18,32,53,.08);
+    --shadow-soft:0 8px 20px rgba(18,32,53,.05);
+    --radius-xl:24px;
+    --radius-lg:18px;
+    --radius-md:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at top left, rgba(107,143,200,.10), transparent 24%),
+      radial-gradient(circle at bottom right, rgba(191,111,140,.07), transparent 18%),
+      var(--bg);
+  }
+  .page{max-width:1540px; margin:0 auto; padding:24px 20px 48px;}
+  .browser-shell{
+    background:rgba(255,255,255,.68);
+    border:1px solid var(--window-line);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .browser-bar{
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    background:linear-gradient(180deg,#eef2f7 0%, #dfe6ef 100%);
+    border-bottom:1px solid var(--window-line);
+  }
+  .browser-dots{display:flex; gap:8px;}
+  .dot{width:12px; height:12px; border-radius:50%;}
+  .dot.red{background:#ff5f57}.dot.yellow{background:#febc2e}.dot.green{background:#28c840}
+  .browser-tabs{display:flex; gap:8px; flex:1; min-width:0;}
+  .browser-tab{
+    border:none; cursor:pointer; white-space:nowrap;
+    background:#e4eaf2; color:#44546b; border:1px solid #c9d2de;
+    padding:10px 16px; border-radius:12px 12px 0 0; font-size:14px; font-weight:800;
+    transition:.18s ease;
+  }
+  .browser-tab.active{background:#fff; color:#111c2b; border-bottom-color:#fff; box-shadow:0 -2px 0 #fff inset;}
+  .browser-link-tab{text-decoration:none; display:inline-flex; align-items:center; justify-content:center;}
+  .browser-link-tab:hover{color:#111c2b;}
+  .browser-address{
+    min-width:240px; max-width:360px; flex:0 0 320px;
+    background:rgba(255,255,255,.72); border:1px solid #cfd7e1;
+    border-radius:999px; padding:10px 14px; color:#6a7789; font-size:13px; font-weight:700;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .ooc-area{padding:18px; display:grid; grid-template-columns:1fr; gap:0; background:#f8fbff;}
+  .ooc-panel{display:none; background:var(--panel); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow-soft); overflow:hidden;}
+  .ooc-panel.active{display:block;}
+  .ooc-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:16px 18px; background:linear-gradient(180deg,#fcfdff 0%, #f4f7fb 100%); border-bottom:1px solid var(--line);
+  }
+  .ooc-title-wrap{display:flex; flex-direction:column; gap:4px; min-width:0;}
+  .ooc-title{margin:0; font-size:24px; line-height:1.2; font-weight:900; letter-spacing:-.03em;}
+  .ooc-sub{font-size:13px; color:var(--sub); font-weight:700;}
+  .ooc-actions{display:flex; align-items:center; gap:8px;}
+  .pill-btn{
+    border:none; cursor:pointer; border-radius:999px; padding:10px 14px;
+    font-size:13px; font-weight:800; transition:.18s ease;
+  }
+  .pill-btn.copy{background:#111d2d; color:#fff;}
+  .pill-btn.copy:hover{background:#24354f}
+  .pill-btn.toggle{background:#edf2f8; color:#24354f; border:1px solid var(--line);}
+  .pill-btn.toggle:hover{background:#e4ebf4}
+  .ooc-body{display:none; padding:18px;}
+  .ooc-panel.expanded .ooc-body{display:block;}
+  .ooc-text{margin:0; background:var(--panel-soft); border:1px solid var(--line); border-radius:18px; padding:18px 20px; font-size:15px; line-height:1.9; white-space:pre-wrap; word-break:keep-all;}
+
+  .content-grid{display:grid; grid-template-columns:minmax(520px, 760px) minmax(420px, 1fr); gap:24px; margin-top:24px; align-items:start;}
+  .left-panel,.right-panel-card{background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow);}
+  .section-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid var(--line);}
+  .section-title{margin:0; font-size:28px; line-height:1.2; font-weight:900; letter-spacing:-.03em;}
+  .section-sub{font-size:13px; color:var(--sub); font-weight:700; margin-top:4px;}
+  .section-head-right{display:flex; gap:8px; align-items:center;}
+  .ghost-badge{background:#eef3fa; color:#4b648c; border:1px solid var(--line); border-radius:999px; padding:8px 12px; font-size:12px; font-weight:800;}
+  .left-panel.collapsed .panel-body{display:none;}
+  .panel-body{padding:18px 20px 20px;}
+
+  .name-wrap,.upload-row,.save-name-row{margin-bottom:16px;}
+  .field-label{display:block; margin:0 0 8px; font-size:13px; font-weight:800; color:#42536c;}
+  input[type="text"], textarea, .file-box{
+    width:100%; border:1px solid var(--line-strong); border-radius:16px; padding:13px 15px;
+    font:inherit; background:#fbfcfe; color:var(--text);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  textarea{resize:vertical; min-height:72px; line-height:1.6;}
+  input[type="text"]:focus, textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(107,143,200,.14); background:#fff;}
+  .file-box{padding:12px 14px; background:#fbfcfe;}
+  .file-input{width:100%; font:inherit}
+  .input-mode-tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .mode-tab{
+    border:none; cursor:pointer; border-radius:14px; padding:11px 16px; font-size:14px; font-weight:800;
+    background:#edf2f8; color:#42536c; border:1px solid var(--line); transition:.18s ease;
+  }
+  .mode-tab.active{background:#111d2d; color:#fff; border-color:#111d2d;}
+  .mode-panel{display:none;}
+  .mode-panel.active{display:block;}
+  .input-columns{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .input-section{background:var(--panel-soft); border:1px solid var(--line); border-radius:20px; padding:16px;}
+  .input-section h3{margin:0 0 12px; font-size:22px; font-weight:900; letter-spacing:-.03em;}
+  .part-input{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px;}
+  .part-input:last-child{margin-bottom:0}
+  .part-input h4{margin:0 0 8px; font-size:16px; font-weight:800;}
+  .scenario-block{background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px;}
+  .scenario-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;}
+  .scenario-mini h4{margin:0 0 8px; font-size:15px; font-weight:800;}
+  .add-btn,.action-btn{
+    border:none; cursor:pointer; border-radius:16px; padding:14px 16px; font-size:15px; font-weight:800; transition:.18s ease;
+  }
+  .add-btn{width:100%; background:#edf2f8; color:#24354f; border:1px solid var(--line);}
+  .add-btn:hover{background:#e5edf7}
+  .bottom-actions{display:flex; gap:12px; margin-top:18px;}
+  .action-btn{background:#111d2d; color:#fff;}
+  .action-btn:hover{background:#24354f}
+
+  .preview-shell{padding:18px;}
+  #capture{background:#f9fbfe; border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.65);}
+  .capture-browser{display:flex; align-items:center; gap:10px; padding:12px 14px; background:linear-gradient(180deg,#eef2f7 0%, #dfe6ef 100%); border-bottom:1px solid var(--line);}
+  .capture-titlebar{margin-left:6px; background:rgba(255,255,255,.75); border:1px solid #ced7e2; color:#4e617c; font-size:13px; font-weight:800; padding:9px 12px; border-radius:999px;}
+  .capture-content{padding:18px;}
+  .capture-title{margin:0 0 18px; font-size:42px; line-height:1.08; letter-spacing:-.045em; font-weight:900; color:#111d2d;}
+  .capture-top{display:grid; grid-template-columns:1fr 300px 1fr; gap:16px; align-items:start;}
+  .side-col{display:flex; flex-direction:column; gap:12px; min-height:120px;}
+  .image-box{background:linear-gradient(180deg,#eef3f8 0%, #e4ebf3 100%); border:1px solid var(--line); border-radius:22px; min-height:440px; padding:18px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+  .image-badge{position:absolute; top:14px; left:14px; background:#fff; color:#4a6387; border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-size:12px; font-weight:900;}
+  #previewImg{width:100%; max-width:260px; max-height:388px; object-fit:cover; border-radius:18px; display:none; box-shadow:0 12px 30px rgba(17,29,45,.12)}
+  #imgPlaceholder{font-size:20px; line-height:1.5; text-align:center; font-weight:900; color:#7285a0; padding:24px;}
+  .pair-card{display:none; background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow-soft);}
+  .pair-card.show{display:block;}
+  .pair-title{margin:0 0 12px; font-size:22px; font-weight:900; letter-spacing:-.03em;}
+  .pair-lines{display:flex; flex-direction:column; gap:8px;}
+  .pair-line{display:flex; align-items:flex-start; gap:8px; line-height:1.7; font-size:15px; color:#31415a;}
+  .pair-line.lover{color:#a24f70; font-weight:700;}
+  .pair-label,.scenario-card-badge{flex-shrink:0; min-width:48px; text-align:center; border-radius:999px; padding:2px 8px; margin-top:1px; font-size:13px; font-weight:900;}
+  .pair-label.other,.scenario-card-badge.other{background:#edf2f8; color:#35465f;}
+  .pair-label.lover,.scenario-card-badge.lover{background:var(--rose-soft); color:#a24f70;}
+  .scenario-wrap{display:none; margin-top:20px; border-top:1px dashed var(--line-strong); padding-top:18px;}
+  .scenario-wrap.show{display:block;}
+  .scenario-wrap-title{margin:0 0 12px; font-size:28px; font-weight:900; letter-spacing:-.03em;}
+  .scenario-output-list{display:grid; gap:12px;}
+  .scenario-card{background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow-soft);}
+  .scenario-card-title{margin:0 0 10px; font-size:20px; font-weight:900;}
+  .scenario-card-lines{display:flex; flex-direction:column; gap:8px;}
+  .scenario-card-line{display:flex; align-items:flex-start; gap:8px; line-height:1.7; color:#31415a;}
+  .scenario-card-line.lover{color:#a24f70; font-weight:700;}
+
+  .toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#111d2d; color:#fff; padding:12px 18px; border-radius:999px; font-size:14px; opacity:0; pointer-events:none; transition:.2s ease; z-index:9999; box-shadow:var(--shadow-soft)}
+  .toast.show{opacity:1}
+  @media (max-width:1320px){
+    .content-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:1120px){
+    .capture-top{grid-template-columns:1fr;}
+    .image-box{order:-1; max-width:420px; margin:0 auto;}
+  }
+  @media (max-width:860px){
+    .browser-bar{flex-wrap:wrap}
+    .browser-address{flex:1 1 100%; max-width:none; min-width:0}
+    .input-columns,.scenario-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .page{padding:16px 12px 32px}
+    .browser-tabs{overflow:auto}
+    .ooc-head,.section-head{flex-direction:column; align-items:stretch}
+    .ooc-actions,.section-head-right{justify-content:flex-start}
+    .capture-title{font-size:34px}
+    .section-title,.ooc-title{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="browser-shell">
+    <div class="browser-bar">
+      <div class="browser-dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="browser-tabs">
+        <button class="browser-tab active" type="button" data-ooc-tab="touch">부위별 터치 반응</button>
+        <button class="browser-tab" type="button" data-ooc-tab="situation">특정 상황 반응</button>
+        <a class="browser-tab browser-link-tab" href="https://caveduck.io/user/CherryMango?locale=ko" target="_blank" rel="noopener noreferrer">ARCH</a>
+      </div>
+      <div class="browser-address">http://jjndnd/25</div>
+    </div>
+
+    <div class="ooc-area">
+      <article class="ooc-panel active" id="ooc-touch">
+        <div class="ooc-head">
+          <div class="ooc-title-wrap">
+            <h1 class="ooc-title">부위별 터치 반응</h1>
+            <div class="ooc-sub">복사 전용 OOC · 기본 접힘</div>
+          </div>
+          <div class="ooc-actions">
+            <button id="copyTouchBtn" class="pill-btn copy" type="button">복사</button>
+            <button class="pill-btn toggle" type="button" data-toggle-ooc="touch">펼치기</button>
+          </div>
+        </div>
+        <div class="ooc-body">
+          <p class="ooc-text" id="touchOocText"></p>
+        </div>
+      </article>
+
+      <article class="ooc-panel" id="ooc-situation">
+        <div class="ooc-head">
+          <div class="ooc-title-wrap">
+            <h1 class="ooc-title">특정 상황에 따른 반응</h1>
+            <div class="ooc-sub">복사 전용 OOC · 기본 접힘</div>
+          </div>
+          <div class="ooc-actions">
+            <button id="copySituationBtn" class="pill-btn copy" type="button">복사</button>
+            <button class="pill-btn toggle" type="button" data-toggle-ooc="situation">펼치기</button>
+          </div>
+        </div>
+        <div class="ooc-body">
+          <p class="ooc-text" id="situationOocText"></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="content-grid">
+    <aside class="left-panel" id="inputPanel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">입력 패널</h2>
+          <div class="section-sub">좌측에서 작성하고 우측에서 바로 결과를 확인할 수 있습니다.</div>
+        </div>
+        <div class="section-head-right">
+          <span class="ghost-badge">입력 · 실시간 반영</span>
+          <button class="pill-btn toggle" type="button" id="toggleInputPanel">접기</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="name-wrap">
+          <label class="field-label" for="characterName">캐릭터 이름</label>
+          <input type="text" id="characterName" placeholder="캐릭터 이름 작성(예: 애쉬, 케이 등)" oninput="renderAll()">
+        </div>
+
+        <div class="upload-row">
+          <label class="field-label">이미지 업로드</label>
+          <div class="file-box">
+            <input class="file-input" type="file" accept="image/*" onchange="loadImage(event)">
+          </div>
+        </div>
+
+        <div class="input-mode-tabs">
+          <button class="mode-tab active" type="button" data-mode="parts">부위별 입력</button>
+          <button class="mode-tab" type="button" data-mode="scenarios">상황별 입력</button>
+        </div>
+
+        <div class="mode-panel active" id="mode-parts">
+          <div class="input-columns">
+            <section class="input-section">
+              <h3>[타인이 만졌을 경우]</h3>
+              <div id="otherInputs"></div>
+            </section>
+            <section class="input-section">
+              <h3>[애인이 만졌을 경우]</h3>
+              <div id="loverInputs"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="mode-panel" id="mode-scenarios">
+          <div id="scenarioInputs"></div>
+          <button class="add-btn" type="button" onclick="addScenario()">상황 항목 추가</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="right-panel-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">결과 미리보기</h2>
+          <div class="section-sub">입력한 내용이 카드형으로 정리되어 저장용 화면에 반영됩니다.</div>
+        </div>
+        <div class="section-head-right">
+          <span class="ghost-badge">저장용 카드</span>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="save-name-row">
+          <label class="field-label" for="fileNameInput">저장할 파일명 작성(예: 애쉬케 반응)</label>
+          <input type="text" id="fileNameInput" value="AKVR">
+        </div>
+
+        <div id="capture">
+          <div class="capture-browser">
+            <div class="browser-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            
+          </div>
+
+          <div class="capture-content">
+            <h1 class="capture-title">부위별 터치 반응</h1>
+            <div class="capture-top">
+              <div class="side-col" id="leftCol"></div>
+
+              <div class="image-box">
+                <div class="image-badge">이미지</div>
+                <img id="previewImg" alt="업로드 이미지">
+                <div id="imgPlaceholder">이미지를<br>업로드해주세요</div>
+              </div>
+
+              <div class="side-col" id="rightCol"></div>
+            </div>
+
+            <div class="scenario-wrap" id="scenarioWrap">
+              <h2 class="scenario-wrap-title">상황별 반응</h2>
+              <div class="scenario-output-list" id="scenarioOutputList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-actions">
+          <button class="action-btn" type="button" onclick="saveImage()">PNG 저장</button>
+        </div>
+      </div>
+    </section>
+  </section>
+</div>
+
+<div class="toast" id="toast">복사되었습니다.</div>
+
+<script>
+  const parts = ["머리","귀","볼","입술","가슴","배","팔","손","발","엉덩이"];
+  const leftParts = ["머리","귀","볼","입술","가슴"];
+  const rightParts = ["배","팔","손","발","엉덩이"];
+  let scenarioCount = 0;
+
+  const touchOocText = `[OOC: NPC와 PC의 부위별 터치반응을 간략하게 서술한다. 서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 부위는 머리, 귀, 볼, 입술, 가슴, 배, 팔, 손, 발, 엉덩이이며, 타인이 만질 때와 상대방이 만질 때의 반응을 각각 서술한다.\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 머리\n[타인] 쓰다듬는 기분이라 싫어.\n[애인] 레브 요원, 여기서 이러면. .. 하유진, 방에서만 해달라고..\n3. 애인의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
+
+  const situationOocText = `[OOC: NPC와 PC의 특정 상황에 따라 반응 차이를 간략하게 서술한다. 서술할 때는 아래의 방식을 지키며, 잘리지 않게 모두 출력한다.\n\n1. 서술할 때의 상황은 아래를 포함하여 총 5가지로 타인이 만질 때와 상대방이 만질 때의 반응을 각각 서술한다.\n- 깻잎을 못 떼는 상대방을 바라보는 상황 :\n- 손이 닿을 듯 가까이 붙어 있는 상황 :\n- 좋아하는 과자를 먹고 있는데 달라고 조르는 상황 :\n2. NPC와 PC의 시점에서 각각 서술하며, 서술할 때는 간략한 한줄 정도로만 아래 예시처럼 서술한다,\nex) 깻잎을 못 떼는 상대방을 바라보는 상황\n[타인] (다른 사람과 같이 밥 먹을 생각을 하지도 않는다.)\n[애인] 넌 이런 것도 못하냐. (대신 떼준다.)\n3. 애인의 호칭은 평소 두 사람의 대화와 여태 대화에 어울리는 것으로 사용한다.]`;
+
+  document.getElementById("touchOocText").textContent = touchOocText;
+  document.getElementById("situationOocText").textContent = situationOocText;
+
+  function escapeAttr(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/\"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escapeTextarea(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function getValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+
+  function createInputs() {
+    const otherWrap = document.getElementById("otherInputs");
+    const loverWrap = document.getElementById("loverInputs");
+    otherWrap.innerHTML = "";
+    loverWrap.innerHTML = "";
+
+    parts.forEach(part => {
+      const otherBox = document.createElement("div");
+      otherBox.className = "part-input";
+      otherBox.innerHTML = `
+        <h4>${part}</h4>
+        <textarea id="other-${part}" placeholder="${part} 반응을 입력하세요." oninput="renderAll()"></textarea>
+      `;
+      otherWrap.appendChild(otherBox);
+
+      const loverBox = document.createElement("div");
+      loverBox.className = "part-input";
+      loverBox.innerHTML = `
+        <h4>${part}</h4>
+        <textarea id="lover-${part}" placeholder="${part} 반응을 입력하세요." oninput="renderAll()"></textarea>
+      `;
+      loverWrap.appendChild(loverBox);
+    });
+  }
+
+  function makePairCard(part, other, lover) {
+    if (!other && !lover) return null;
+    const card = document.createElement("div");
+    card.className = "pair-card show";
+    card.innerHTML = `
+      <div class="pair-title">${part}</div>
+      <div class="pair-lines">
+        ${other ? `<div class="pair-line"><span class="pair-label other">타인</span><span>${escapeHtml(other)}</span></div>` : ""}
+        ${lover ? `<div class="pair-line lover"><span class="pair-label lover">애인</span><span>${escapeHtml(lover)}</span></div>` : ""}
+      </div>
+    `;
+    return card;
+  }
+
+  function addScenario(title = "", other = "", lover = "") {
+    scenarioCount += 1;
+    const wrap = document.getElementById("scenarioInputs");
+    const block = document.createElement("div");
+    block.className = "scenario-block";
+    block.dataset.index = scenarioCount;
+    block.innerHTML = `
+      <input type="text" id="scenario-title-${scenarioCount}" placeholder="예: 깻잎을 못 떼는 상대방을 바라보는 상황" value="${escapeAttr(title)}" oninput="renderAll()">
+      <div class="scenario-grid">
+        <div class="scenario-mini">
+          <h4>타인일 때</h4>
+          <textarea id="scenario-other-${scenarioCount}" placeholder="타인일 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(other)}</textarea>
+        </div>
+        <div class="scenario-mini">
+          <h4>애인일 때</h4>
+          <textarea id="scenario-lover-${scenarioCount}" placeholder="애인일 때 반응을 입력하세요." oninput="renderAll()">${escapeTextarea(lover)}</textarea>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(block);
+    renderAll();
+  }
+
+  function collectScenarios() {
+    return Array.from(document.querySelectorAll(".scenario-block")).map(block => {
+      const index = block.dataset.index;
+      return {
+        title: getValue(`scenario-title-${index}`),
+        other: getValue(`scenario-other-${index}`),
+        lover: getValue(`scenario-lover-${index}`)
+      };
+    }).filter(item => item.title || item.other || item.lover);
+  }
+
+  function renderScenarioOutput() {
+    const scenarioWrap = document.getElementById("scenarioWrap");
+    const scenarioOutputList = document.getElementById("scenarioOutputList");
+    const scenarios = collectScenarios();
+    scenarioOutputList.innerHTML = "";
+    if (!scenarios.length) {
+      scenarioWrap.classList.remove("show");
+      return;
+    }
+    scenarioWrap.classList.add("show");
+    scenarios.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "scenario-card";
+      card.innerHTML = `
+        <h3 class="scenario-card-title">${escapeHtml(item.title || "상황")}</h3>
+        <div class="scenario-card-lines">
+          ${item.other ? `<div class="scenario-card-line"><span class="scenario-card-badge other">타인</span><span>${escapeHtml(item.other)}</span></div>` : ""}
+          ${item.lover ? `<div class="scenario-card-line lover"><span class="scenario-card-badge lover">애인</span><span>${escapeHtml(item.lover)}</span></div>` : ""}
+        </div>
+      `;
+      scenarioOutputList.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    const leftCol = document.getElementById("leftCol");
+    const rightCol = document.getElementById("rightCol");
+    leftCol.innerHTML = "";
+    rightCol.innerHTML = "";
+
+    const name = getValue("characterName");
+    document.querySelector(".capture-title").textContent = name ? `${name} 터치 반응` : "부위별 터치 반응";
+
+    leftParts.forEach(part => {
+      const card = makePairCard(part, getValue(`other-${part}`), getValue(`lover-${part}`));
+      if (card) leftCol.appendChild(card);
+    });
+    rightParts.forEach(part => {
+      const card = makePairCard(part, getValue(`other-${part}`), getValue(`lover-${part}`));
+      if (card) rightCol.appendChild(card);
+    });
+    renderScenarioOutput();
+  }
+
+  function loadImage(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = document.getElementById("previewImg");
+      const placeholder = document.getElementById("imgPlaceholder");
+      img.src = e.target.result;
+      img.style.display = "block";
+      placeholder.style.display = "none";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("복사되었습니다.");
+    } catch (e) {
+      showToast("복사에 실패했습니다.");
+    }
+  }
+
+  function waitForImages(root) {
+    const images = Array.from(root.querySelectorAll("img"));
+    return Promise.all(images.map(img => new Promise(resolve => {
+      if (img.complete) return resolve();
+      img.onload = img.onerror = () => resolve();
+    })));
+  }
+
+  async function saveImage() {
+    const target = document.getElementById("capture");
+    const cloneWrap = document.createElement("div");
+    cloneWrap.style.position = "fixed";
+    cloneWrap.style.left = "-99999px";
+    cloneWrap.style.top = "0";
+    cloneWrap.style.pointerEvents = "none";
+    const clone = target.cloneNode(true);
+    const width = Math.max(target.offsetWidth, 1200);
+    clone.style.width = width + "px";
+    clone.style.maxWidth = "none";
+    cloneWrap.appendChild(clone);
+    document.body.appendChild(cloneWrap);
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      await waitForImages(clone);
+      await new Promise(r => setTimeout(r, 120));
+      const canvas = await html2canvas(clone, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+        width: clone.scrollWidth,
+        height: clone.scrollHeight,
+        windowWidth: clone.scrollWidth,
+        windowHeight: clone.scrollHeight,
+        scrollX: 0,
+        scrollY: 0
+      });
+      let fileName = getValue("fileNameInput") || "AKVR";
+      fileName = fileName.replace(/[\\/:*?"<>|]/g, "-");
+      const link = document.createElement("a");
+      link.download = fileName + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("이미지가 저장되었습니다.");
+    } catch (e) {
+      console.error(e);
+      showToast("저장에 실패했습니다.");
+    } finally {
+      document.body.removeChild(cloneWrap);
+    }
+  }
+
+  function setOocTab(type) {
+    document.querySelectorAll(".browser-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.oocTab === type));
+    document.querySelectorAll(".ooc-panel").forEach(panel => panel.classList.toggle("active", panel.id === `ooc-${type}`));
+  }
+
+  function toggleOoc(type) {
+    const panel = document.getElementById(`ooc-${type}`);
+    const button = document.querySelector(`[data-toggle-ooc="${type}"]`);
+    const expanded = panel.classList.toggle("expanded");
+    button.textContent = expanded ? "접기" : "펼치기";
+  }
+
+  function setInputMode(mode) {
+    document.querySelectorAll(".mode-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+    document.querySelectorAll(".mode-panel").forEach(panel => panel.classList.toggle("active", panel.id === `mode-${mode}`));
+  }
+
+  function toggleInputPanel() {
+    const panel = document.getElementById("inputPanel");
+    const btn = document.getElementById("toggleInputPanel");
+    const collapsed = panel.classList.toggle("collapsed");
+    btn.textContent = collapsed ? "펼치기" : "접기";
+  }
+
+  document.getElementById("copyTouchBtn").addEventListener("click", () => copyText(touchOocText));
+  document.getElementById("copySituationBtn").addEventListener("click", () => copyText(situationOocText));
+  document.querySelectorAll(".browser-tab").forEach(btn => btn.addEventListener("click", () => setOocTab(btn.dataset.oocTab)));
+  document.querySelectorAll("[data-toggle-ooc]").forEach(btn => btn.addEventListener("click", () => toggleOoc(btn.dataset.toggleOoc)));
+  document.querySelectorAll(".mode-tab").forEach(btn => btn.addEventListener("click", () => setInputMode(btn.dataset.mode)));
+  document.getElementById("toggleInputPanel").addEventListener("click", toggleInputPanel);
+
+  createInputs();
+  addScenario("깻잎을 못 떼는 상대방을 바라보는 상황", "", "");
+  addScenario("손이 닿을 듯 가까이 붙어 있는 상황", "", "");
+  addScenario("좋아하는 과자를 먹고 있는데 달라고 조르는 상황", "", "");
+  renderAll();
+</script>
+</body>
+</html>
